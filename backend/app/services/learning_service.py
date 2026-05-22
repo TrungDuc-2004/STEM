@@ -15,6 +15,7 @@ from app.repositories.learning_repository import (
     TopicRepository,
     UserRepository,
 )
+from app.services.sync_service import safe_auto_sync
 
 
 class LearningService:
@@ -28,35 +29,47 @@ class LearningService:
 
     async def create_class(self, data: dict[str, Any]) -> dict[str, Any]:
         model = ClassModel(**data)
-        return await self.classes.insert_one(mongo_dump(model))
+        created = await self.classes.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("classes", created["map_id"])
+        return created
 
     async def create_subject(self, data: dict[str, Any]) -> dict[str, Any]:
         if not await self.classes.find_by_map_id(data["classMapId"]):
             raise ValueError("classMapId does not exist")
         model = SubjectModel(**data)
-        return await self.subjects.insert_one(mongo_dump(model))
+        created = await self.subjects.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("subjects", created["map_id"])
+        return created
 
     async def create_topic(self, data: dict[str, Any]) -> dict[str, Any]:
         if not await self.subjects.find_by_map_id(data["subjectMapId"]):
             raise ValueError("subjectMapId does not exist")
         model = TopicModel(**data)
-        return await self.topics.insert_one(mongo_dump(model))
+        created = await self.topics.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("topics", created["map_id"])
+        return created
 
     async def create_concept(self, data: dict[str, Any]) -> dict[str, Any]:
         if not await self.topics.find_by_map_id(data["topicMapId"]):
             raise ValueError("topicMapId does not exist")
         model = ConceptModel(**data)
-        return await self.concepts.insert_one(mongo_dump(model))
+        created = await self.concepts.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("concepts", created["map_id"])
+        return created
 
     async def create_document(self, data: dict[str, Any]) -> dict[str, Any]:
         if not await self.concepts.find_by_map_id(data["conceptMapId"]):
             raise ValueError("conceptMapId does not exist")
         model = DocumentModel(**data)
-        return await self.documents.insert_one(mongo_dump(model))
+        created = await self.documents.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("documents", created["map_id"])
+        return created
 
     async def create_user(self, data: dict[str, Any]) -> dict[str, Any]:
         model = UserModel(**data)
-        return await self.users.insert_one(mongo_dump(model))
+        created = await self.users.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("users", created["map_id"])
+        return created
 
     async def resolve_class_for_subject(self, subject_map_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
         subject = await self.subjects.find_by_map_id(subject_map_id)

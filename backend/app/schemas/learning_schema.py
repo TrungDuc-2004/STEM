@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Any
 from pydantic import BaseModel, EmailStr, Field
 
 from app.models.storage import DocumentContent, DocumentMetadata, StemInfo, StorageInfo
@@ -13,6 +14,7 @@ class ClassResponse(ClassCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class SubjectCreate(BaseModel):
@@ -27,6 +29,7 @@ class SubjectResponse(SubjectCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class TopicCreate(BaseModel):
@@ -43,6 +46,7 @@ class TopicResponse(TopicCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class ConceptCreate(BaseModel):
@@ -58,6 +62,7 @@ class ConceptResponse(ConceptCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class DocumentCreate(BaseModel):
@@ -80,6 +85,7 @@ class DocumentResponse(DocumentCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class UserCreate(BaseModel):
@@ -97,3 +103,4 @@ class UserResponse(UserCreate):
     id: str | None = None
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None

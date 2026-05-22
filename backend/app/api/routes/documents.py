@@ -20,7 +20,16 @@ async def create_document_with_file(
     description: str | None = Form(default=None),
     keysearch: str | None = Form(default=None),
 ):
+    """
+    Tạo Document bằng Form và upload file ngay trong cùng API.
 
+    Swagger sẽ hiện từng ô nhập + nút chọn file. Các field hệ thống như createdBy, updatedBy, sourceName, sourceUrl, language, licenseNote sẽ do backend tự gán/default.
+    Backend tự:
+    1. Resolve conceptMapId -> topic -> subject -> class.
+    2. Tạo objectKey theo STEM/{classSlug}/documents/{documentSlug}/{fileName}.
+    3. Upload file lên MinIO.
+    4. Lưu metadata vào MongoDB collection documents.
+    """
     try:
         return await file_service.upload_document(
             file=file,

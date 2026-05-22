@@ -178,3 +178,10 @@ pre {
     grid-template-columns: 1fr;
   }
 }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}

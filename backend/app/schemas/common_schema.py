@@ -1,10 +1,7 @@
-from datetime import datetime
-from pydantic import BaseModel, Field
+from typing import Any
+
+from pydantic import BaseModel
 
 
-class MongoResponseMixin(BaseModel):
-    id: str | None = None
-
-
-class MessageResponse(BaseModel):
-    message: str
+class SyncMixin(BaseModel):
+    sync: dict[str, Any] | None = None

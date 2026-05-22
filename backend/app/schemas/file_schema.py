@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 from pydantic import BaseModel
 
 from app.models.enums import EntityType
@@ -13,6 +14,7 @@ class EntityFileUploadResponse(BaseModel):
     filePath: str
     storage: StorageInfo
     updatedAt: datetime | None = None
+    sync: dict[str, Any] | None = None
 
 
 class DocumentUploadResponse(BaseModel):
@@ -28,6 +30,7 @@ class DocumentUploadResponse(BaseModel):
     updatedBy: str
     createdAt: datetime
     updatedAt: datetime
+    sync: dict[str, Any] | None = None
 
 
 class PresignedUrlResponse(BaseModel):

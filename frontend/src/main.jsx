@@ -258,6 +258,20 @@ function App() {
     }
   }
 
+
+  async function callSync(endpoint, method = 'GET') {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}${endpoint}`, { method });
+      const payload = await res.json();
+      setResult({ ok: res.ok, status: res.status, endpoint, payload });
+    } catch (err) {
+      setResult({ ok: false, error: String(err) });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   function resetCurrentForm() {
     setForms(prev => ({
       ...prev,
@@ -276,7 +290,12 @@ function App() {
             <b> STEM / class / subjects|topics|concepts|documents / entity / file</b>.
           </p>
         </div>
-        <button type="button" onClick={seedData} disabled={loading}>Seed dữ liệu mẫu</button>
+        <div className="hero-actions">
+          <button type="button" onClick={seedData} disabled={loading}>Seed dữ liệu mẫu</button>
+          <button type="button" className="secondary" onClick={() => callSync('/sync/check-mongo')} disabled={loading}>Check Mongo</button>
+          <button type="button" className="secondary" onClick={() => callSync('/sync/init-targets', 'POST')} disabled={loading}>Init PG/Neo4j</button>
+          <button type="button" className="secondary" onClick={() => callSync('/sync/all', 'POST')} disabled={loading}>Sync all</button>
+        </div>
       </header>
 
       <section className="card selector-card">

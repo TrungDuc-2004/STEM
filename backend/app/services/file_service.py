@@ -12,6 +12,7 @@ from app.models.storage import DocumentContent, DocumentMetadata, StemInfo, Stor
 from app.repositories.learning_repository import ConceptRepository, DocumentRepository, SubjectRepository, TopicRepository
 from app.services.learning_service import LearningService
 from app.services.storage_service import StorageService
+from app.services.sync_service import safe_auto_sync
 from app.utils.object_key import build_stem_object_key
 
 
@@ -53,6 +54,7 @@ class FileService:
         )
         etag, size = await self.storage.upload_file(file=file, object_key=object_key)
         updated = await repo.update_by_map_id(map_id, {"filePath": object_key})
+        sync_result = await safe_auto_sync(entity_type.value, map_id)
         return {
             "entityType": entity_type.value,
             "map_id": map_id,
@@ -61,6 +63,7 @@ class FileService:
             "filePath": object_key,
             "storage": StorageInfo(bucket=settings.MINIO_BUCKET, objectKey=object_key, etag=etag).model_dump(),
             "updatedAt": updated.get("updatedAt") if updated else None,
+            "sync": sync_result,
         }
 
     async def upload_document(
@@ -119,7 +122,9 @@ class FileService:
             createdAt=now,
             updatedAt=now,
         )
-        return await self.documents.insert_one(mongo_dump(model))
+        created = await self.documents.insert_one(mongo_dump(model))
+        created["sync"] = await safe_auto_sync("documents", created["map_id"])
+        return created
 
     async def get_presigned_document_url(self, map_id: str, expires_seconds: int = 3600) -> dict[str, Any] | None:
         await ensure_database_ready()
